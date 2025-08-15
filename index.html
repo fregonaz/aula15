@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Notas do Professor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        /* School Theme - Light Mode */
+        .light body {
+            background-color: #f0f0e0;
+            background-image: repeating-linear-gradient(
+                #f8f8f2,
+                #f8f8f2 23px,
+                #dcdcd4 24px,
+                #dcdcd4 25px
+            );
+        }
+        .light .bg-container {
+            background-color: #fefefe;
+            border-color: #e0e0d0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .light h1, .light p, .light label, .light .text-gray-700 {
+            color: #333;
+        }
+        .light .text-gray-500 {
+            color: #666;
+        }
+        .light select, .light input {
+            background-color: #f8f8f2;
+            border-color: #dcdcd4;
+        }
+        .light .bg-indigo-50 {
+            background-color: #e6e6fa;
+            color: #4a4a82;
+            border-color: #c0c0e0;
+        }
+
+        /* School Theme - Dark Mode (Chalkboard) */
+        .dark body {
+            background-color: #2c313a;
+            background-image: linear-gradient(#2a2e37 1px, transparent 1px),
+                              linear-gradient(90deg, #2a2e37 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .dark .bg-container {
+            background-color: #2a2e37;
+            border-color: #4b5563;
+        }
+        .dark h1, .dark p, .dark label, .dark .text-gray-700 {
+            color: #d1d5db; /* Light gray for chalk effect */
+        }
+        .dark .text-gray-500 {
+            color: #9ca3af; /* Lighter gray */
+        }
+        .dark select, .dark input {
+            background-color: #4b5563;
+            color: #d1d5db;
+            border-color: #6b7280;
+        }
+        .dark .bg-indigo-50 {
+            background-color: #3b4252;
+            color: #a0aec0;
+            border-color: #4b5563;
+        }
+        /* Better contrast for final grade in dark mode */
+        .dark #resultado .text-indigo-900 {
+            color: #ffef5c; /* Bright yellow for chalk */
+        }
+
+        /* Animation for results */
+        #resultado {
+            transition: all 0.5s ease-out;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        #resultado.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Main Container -->
+    <div class="bg-container p-8 rounded-2xl shadow-xl w-full max-w-2xl border">
+        <h1 class="text-3xl font-bold text-center mb-2 text-gray-800">Sistema de Notas</h1>
+        <p class="text-center mb-6 text-gray-500">Insira as notas e veja o resultado!</p>
+        
+        <!-- Dark Mode Toggle Button -->
+        <div class="flex justify-end mb-4">
+            <button id="theme-toggle" class="p-2 rounded-full text-gray-500 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+        </div>
+        
+        <!-- Form for inputs -->
+        <div class="space-y-6">
+            <!-- Subject Selection -->
+            <div>
+                <label for="subject" class="block text-sm font-medium text-gray-700">Disciplina</label>
+                <select id="subject" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md shadow-sm">
+                    <option value="">Selecione a disciplina...</option>
+                    <option value="matematica">Matemática</option>
+                    <option value="portugues">Português</option>
+                    <option value="ciencias">Ciências</option>
+                    <option value="historia">História</option>
+                    <option value="geografia">Geografia</option>
+                    <option value="artes">Artes</option>
+                    <option value="fisica">Física</option>
+                    <option value="quimica">Química</option>
+                    <option value="biologia">Biologia</option>
+                    <option value="literatura">Literatura</option>
+                </select>
+            </div>
+
+            <!-- Student Selection -->
+            <div>
+                <label for="student" class="block text-sm font-medium text-gray-700">Aluno(a)</label>
+                <select id="student" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md shadow-sm">
+                    <option value="">Selecione o(a) aluno(a)...</option>
+                    <option value="joao">João da Silva</option>
+                    <option value="maria">Maria Souza</option>
+                    <option value="pedro">Pedro Santos</option>
+                    <option value="ana">Ana Costa</option>
+                    <option value="rafael">Rafael Martins</option>
+                    <option value="beatriz">Beatriz Oliveira</option>
+                    <option value="gabriel">Gabriel Ferreira</option>
+                    <option value="camila">Camila Pereira</option>
+                    <option value="felipe">Felipe Rodrigues</option>
+                    <option value="isabela">Isabela Almeida</option>
+                    <option value="lucas">Lucas Gomes</option>
+                    <option value="larissa">Larissa Lima</option>
+                    <option value="miguel">Miguel Fernandes</option>
+                    <option value="julia">Júlia Barbosa</option>
+                    <option value="guilherme">Guilherme Nogueira</option>
+                    <option value="manuela">Manuela Carvalho</option>
+                    <option value="arthur">Arthur Rocha</option>
+                    <option value="helena">Helena Pires</option>
+                    <option value="daniel">Daniel Melo</option>
+                    <option value="alice">Alice Ribeiro</option>
+                    <option value="bruno">Bruno Dantas</option>
+                    <option value="sofia">Sofia Cunha</option>
+                    <option value="eduardo">Eduardo Fonseca</option>
+                    <option value="laura">Laura Silva</option>
+                    <option value="gustavo">Gustavo Nunes</option>
+                    <option value="luisa">Luisa Moraes</option>
+                    <option value="carlos">Carlos Henrique</option>
+                    <option value="isadora">Isadora Vieira</option>
+                    <option value="diego">Diego Teixeira</option>
+                </select>
+            </div>
+
+            <!-- Notes Inputs -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label for="nota1" class="block text-sm font-medium text-gray-700">1ª Nota</label>
+                    <input type="number" id="nota1" min="0" max="10" step="0.1" placeholder="0-10" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                </div>
+                <div>
+                    <label for="nota2" class="block text-sm font-medium text-gray-700">2ª Nota</label>
+                    <input type="number" id="nota2" min="0" max="10" step="0.1" placeholder="0-10" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                </div>
+                <div>
+                    <label for="nota3" class="block text-sm font-medium text-gray-700">3ª Nota</label>
+                    <input type="number" id="nota3" min="0" max="10" step="0.1" placeholder="0-10" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                </div>
+            </div>
+
+            <!-- Calculate Button -->
+            <button onclick="calcularNotas()" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-300 ease-in-out">
+                Calcular Notas
+            </button>
+        </div>
+
+        <!-- Results Display -->
+        <div id="resultado" class="mt-8 p-4 rounded-lg bg-indigo-50 text-indigo-700 text-center font-semibold border border-indigo-200" style="display:none;">
+            <!-- Results will be displayed here -->
+        </div>
+
+        <!-- Custom Alert/Message Box -->
+        <div id="message-box" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center p-4" style="display:none;">
+            <div class="bg-white p-6 rounded-lg shadow-xl text-center max-w-sm w-full">
+                <p id="message-content" class="text-gray-800 text-lg font-medium"></p>
+                <button onclick="hideMessage()" class="mt-4 py-2 px-6 rounded-md text-white bg-indigo-600 hover:bg-indigo-700 transition duration-300 ease-in-out">
+                    OK
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function showMessage(message) {
+            document.getElementById('message-content').innerText = message;
+            document.getElementById('message-box').style.display = 'flex';
+        }
+
+        function hideMessage() {
+            document.getElementById('message-box').style.display = 'none';
+        }
+
+        function calcularNotas() {
+            const subject = document.getElementById('subject').value;
+            const student = document.getElementById('student').value;
+            const nota1 = parseFloat(document.getElementById('nota1').value);
+            const nota2 = parseFloat(document.getElementById('nota2').value);
+            const nota3 = parseFloat(document.getElementById('nota3').value);
+
+            // Validation
+            if (!subject || !student) {
+                showMessage('Por favor, selecione a disciplina e o(a) aluno(a).');
+                return;
+            }
+            if (isNaN(nota1) || isNaN(nota2) || isNaN(nota3) || nota1 < 0 || nota1 > 10 || nota2 < 0 || nota2 > 10 || nota3 < 0 || nota3 > 10) {
+                showMessage('Por favor, insira três notas válidas entre 0 e 10.');
+                return;
+            }
+
+            // Calculation
+            const media = (nota1 + nota2 + nota3) / 3;
+            let notaLetra = '';
+
+            if (media >= 9) {
+                notaLetra = 'MB (Muito Bom)';
+            } else if (media >= 8) {
+                notaLetra = 'B (Bom)';
+            } else if (media >= 6) {
+                notaLetra = 'R (Regular)';
+            } else {
+                notaLetra = 'I (Insatisfatório)';
+            }
+
+            // Display results with animation
+            const resultadoDiv = document.getElementById('resultado');
+            resultadoDiv.innerHTML = `
+                <div class="text-lg font-bold">Disciplina: ${document.getElementById('subject').options[document.getElementById('subject').selectedIndex].text}</div>
+                <div class="text-lg font-bold">Aluno(a): ${document.getElementById('student').options[document.getElementById('student').selectedIndex].text}</div>
+                <div class="mt-2 text-xl font-bold">Média: ${media.toFixed(2)}</div>
+                <div class="mt-1 text-2xl font-extrabold text-indigo-900">Nota Final: ${notaLetra}</div>
+            `;
+            // Remove 'show' class to reset animation, then add it to trigger
+            resultadoDiv.classList.remove('show');
+            resultadoDiv.style.display = 'block';
+            
+            // Timeout to allow the browser to apply the display:block change before adding the animation class
+            setTimeout(() => {
+                resultadoDiv.classList.add('show');
+            }, 50);
+        }
+
+        // Dark mode toggle functionality
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+    </script>
+</body>
+</html>
